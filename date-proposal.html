@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Will you go on a date with me? 💖</title>
+<style>
+  :root {
+    --pink: #ff4d8d;
+    --pink-dark: #e0356f;
+    --bg1: #ffe3ee;
+    --bg2: #ffd0e2;
+    --text: #4a1b30;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: var(--text);
+    background: linear-gradient(135deg, var(--bg1), var(--bg2));
+    overflow-x: hidden;
+    padding: 16px;
+  }
+  .card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 440px;
+    background: rgba(255,255,255,0.9);
+    border-radius: 24px;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(224, 53, 111, 0.25);
+  }
+  .emoji { font-size: 64px; margin-bottom: 8px; }
+  h1 { font-size: 1.7rem; margin-bottom: 8px; line-height: 1.3; }
+  p.sub { opacity: .75; margin-bottom: 24px; }
+  p.data-notice { margin-top: -16px; font-size: .78rem; }
+  .buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    min-height: 70px;
+  }
+  button {
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+    border-radius: 999px;
+    font-weight: 700;
+    transition: transform .15s ease, font-size .2s ease, padding .2s ease;
+  }
+  button:active { transform: scale(.95); }
+  #yes {
+    background: var(--pink);
+    color: #fff;
+    font-size: 18px;
+    padding: 14px 34px;
+    box-shadow: 0 8px 20px rgba(255, 77, 141, .45);
+  }
+  #yes:hover { background: var(--pink-dark); }
+  #no {
+    background: #e9e2e6;
+    color: #6b5560;
+    font-size: 16px;
+    padding: 12px 26px;
+  }
+  .msg {
+    margin-top: 18px;
+    min-height: 24px;
+    font-size: .85rem;
+    color: #a0305a;
+    font-style: italic;
+    transition: opacity .25s;
+  }
+  .msg.pop { animation: pop .35s ease; }
+  @keyframes pop {
+    0% { transform: translateY(-6px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  .hidden { display: none !important; }
+
+  /* Date picker step */
+  form { text-align: left; margin-top: 8px; }
+  label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: .9rem; }
+  input, select, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 2px solid #ffc2d9;
+    font-family: inherit;
+    font-size: 1rem;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--pink); }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  #confirm {
+    width: 100%;
+    margin-top: 22px;
+    background: var(--pink);
+    color: #fff;
+    font-size: 17px;
+    padding: 14px;
+  }
+  #confirm:hover { background: var(--pink-dark); }
+  .error { color: #c0173f; font-size: .85rem; margin-top: 10px; min-height: 18px; }
+
+  /* Done step */
+  .summary {
+    background: #fff0f6;
+    border: 2px dashed #ffb3d1;
+    border-radius: 16px;
+    padding: 16px;
+    margin: 18px 0;
+    line-height: 1.8;
+  }
+  .actions { display: flex; flex-direction: column; gap: 10px; }
+  .actions a, .actions button {
+    display: block;
+    text-decoration: none;
+    text-align: center;
+    padding: 13px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .wa { background: #25d366; color: #fff; }
+  .copy { background: #fff; color: var(--pink-dark); border: 2px solid var(--pink); }
+
+  /* Floating hearts */
+  .heart {
+    position: fixed;
+    bottom: -40px;
+    z-index: 1;
+    user-select: none;
+    pointer-events: none;
+    animation: floatUp linear forwards;
+  }
+  @keyframes floatUp {
+    to { transform: translateY(-115vh) rotate(25deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- STEP 1: Ask -->
+  <section id="step-ask">
+    <div class="emoji" id="mainEmoji">🥺</div>
+    <h1 id="title">Will you go on a date with me?</h1>
+    <p class="sub">Please bhan na yes... 💕</p>
+    <p class="sub data-notice"></p>
+    <div class="buttons">
+      <button id="yes">Yes 💖</button>
+      <button id="no">No 💔</button>
+    </div>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <!-- STEP 2: Choose date & time -->
+  <section id="step-pick" class="hidden">
+    <div class="emoji">🎉</div>
+    <h1>Yayyy! Thank you! 😍</h1>
+    <p class="sub">Aba date ko lagi time chhanau!</p>
+    <form id="dateForm">
+      <div class="row">
+        <div>
+          <label for="date">📅 Date</label>
+          <input type="date" id="date" required>
+        </div>
+        <div>
+          <label for="time">⏰ Time</label>
+          <input type="time" id="time" required>
+        </div>
+      </div>
+
+      <label for="place">📍 Kaha jaane?</label>
+      <select id="place">
+        <option>Cafe ☕</option>
+        <option>Momo khana 🥟</option>
+        <option>Movie 🎬</option>
+        <option>Walk / Park 🌳</option>
+        <option>Dinner 🍽️</option>
+        <option>Surprise me 🎁</option>
+      </select>
+
+      <label for="note">💌 Kei bhannu cha? (optional)</label>
+      <textarea id="note" rows="2" placeholder="Eg: Pani puri khanu parxa!"></textarea>
+
+      <div class="error" id="error"></div>
+      <button type="submit" id="confirm">Confirm Date 💘</button>
+    </form>
+  </section>
+
+  <!-- STEP 3: Done -->
+  <section id="step-done" class="hidden">
+    <div class="emoji">💞</div>
+    <h1>It's a date!</h1>
+    <div class="summary" id="summary"></div>
+    <div class="actions">
+      <a id="waLink" class="wa" target="_blank" rel="noopener">Send details on WhatsApp 📲</a>
+      <button id="copyBtn" class="copy">Copy message 📋</button>
+    </div>
+    <p class="sub" style="margin-top:16px;">Excited cha malai pani! 🥰</p>
+  </section>
+
+</div>
+
+<script>
+  // ====== CONFIG (yaha change garnus) ======
+  // Tapai ko WhatsApp number (country code sahit, + ra space bina). Eg: 9779812345678
+  // Khali rakhe pani huncha — tyo bela user le contact aafai choose garcha.
+  const YOUR_WHATSAPP_NUMBER = "9800811377";
+  const NOTIFY_EMAIL = "karkiaashish1119@gmail.com";
+
+  // Har "No" click ma naya naya message
+  const noMessages = [
+    
+    "Aree, galti le click vayo hola ni? 😅",
+    "Ek choti ramro sanga sochaa  🥺",
+    "Please? timi sanga katai jan man xa 🍜",
+    "Yes button ta ramro dekhiyeko cha ni, hera na 👀",
+    "shit it hurts yrr💔",
+    "Ma chocolate dinchu, promise! 🍫",
+    "No bhannu is not allowed in this website 🚫",
+    "yes bhnda kei hunaaa haii",
+    "Pleaseeee, mero lagi ek choti matra 🙏",
+    "ek choti Yes click gara na 😭",
+    "Timro no ley mero dil dukhayo",
+    "Last chance... ni haina, ajhai pani chance cha 😌",
+    "pls pls pls pls",
+    "hath joderako xu 🐶",
+    "aba xhai yes haiii😜",
+    "plsssssssssssss plsssssss✨",
+    "aaba Yes click gara na! 💖"
+  ];
+
+  const titles = [
+    "Will you go on a date with me?",
+    "Are you sure? 🥺",
+    "Really sure?? 😢",
+    "Think again please... 🥹",
+    "Plsss? 😭",
+    "Don't do this to me 💔",
+    "Mero heart toddai chau 😿"
+  ];
+  const emojis = ["🥺", "😢", "😭", "🥹", "💔", "😿", "🙇"];
+
+  const $ = id => document.getElementById(id);
+  const yes = $("yes"), no = $("no"), msg = $("msg");
+
+  let noCount = 0;
+  let yesClickNumber = 0;
+  let order = shuffle([...noMessages.keys()]);
+
+  function shuffle(a) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // ----- NO click -----
+  no.addEventListener("click", () => {
+    noCount++;
+
+    // naya message (sabai sakepachi feri shuffle)
+    if (order.length === 0) order = shuffle([...noMessages.keys()]);
+    const text = noMessages[order.pop()];
+    msg.textContent = text;
+    msg.classList.remove("pop");
+    void msg.offsetWidth; // restart animation
+    msg.classList.add("pop");
+
+    // title + emoji change
+    $("title").textContent = titles[Math.min(noCount, titles.length - 1)];
+    $("mainEmoji").textContent = emojis[Math.min(noCount - 1, emojis.length - 1)];
+
+    // Yes button ramro sanga thulo, No button sano
+    const yesSize = Math.min(18 + noCount * 4, 44);
+    yes.style.fontSize = yesSize + "px";
+    yes.style.padding = (14 + noCount * 2) + "px " + (34 + noCount * 5) + "px";
+
+    const noSize = Math.max(16 - noCount * 0.7, 9);
+    no.style.fontSize = noSize + "px";
+    no.style.padding = Math.max(12 - noCount * 0.6, 5) + "px " + Math.max(26 - noCount * 1.5, 10) + "px";
+
+    // No button thorai idhar udhar hune
+    if (noCount >= 4) {
+      const dx = (Math.random() - 0.5) * 60;
+      const dy = (Math.random() - 0.5) * 30;
+      no.style.transform = `translate(${dx}px, ${dy}px)`;
+    }
+
+    burstHearts(3, "💔");
+  });
+
+  // ----- YES click -----
+  yes.addEventListener("click", async () => {
+    yes.disabled = true;
+    msg.textContent = "";
+    try {
+      const result = await postData("/api/yes-click", {});
+      yesClickNumber = result.clickNumber;
+      $("step-ask").classList.add("hidden");
+      $("step-pick").classList.remove("hidden");
+      burstHearts(30, "💖");
+    } catch {
+      msg.textContent = "Backend ma save bhayena. Server chalu cha ki check garera feri try garnus.";
+      yes.disabled = false;
+    }
+  });
+
+  // ----- Date picker setup -----
+  const dateInput = $("date");
+  dateInput.min = "2083-08-12";
+  dateInput.max = "2083-08-30";
+
+  $("dateForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const confirmButton = $("confirm");
+    if (confirmButton.disabled) return;
+    confirmButton.disabled = true;
+
+    const date = dateInput.value;
+    const time = $("time").value;
+    const place = $("place").value;
+    const note = $("note").value.trim();
+    const err = $("error");
+
+    if (!date || !time) {
+      err.textContent = "Date ra time duita choose garnus 🙏";
+      confirmButton.disabled = false;
+      return;
+    }
+
+    // past time check (aaja ko lagi)
+    const chosen = new Date(date + "T" + time);
+    if (chosen < new Date()) {
+      err.textContent = "Yo time ta already bitisakyo 😅 aarko choose garnus.";
+      confirmButton.disabled = false;
+      return;
+    }
+    err.textContent = "";
+
+    try {
+      await postData("/api/date-confirmation", {
+        date,
+        time,
+        place,
+        note,
+        yesClickNumber,
+        noClickCount: noCount
+      });
+    } catch {
+      err.textContent = "Details backend ma save bhayena. Server chalu cha ki check garera feri confirm garnus.";
+      confirmButton.disabled = false;
+      return;
+    }
+
+    const prettyDate = chosen.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+    const prettyTime = chosen.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+
+    $("summary").innerHTML =
+      "📅 <b>" + prettyDate + "</b><br>" +
+      "⏰ <b>" + prettyTime + "</b><br>" +
+      "📍 <b>" + place + "</b>" +
+      (note ? "<br>💌 " + escapeHtml(note) : "");
+
+    const text =
+      "Yes! Maile date ko lagi ready chu 💖\n" +
+      "📅 " + prettyDate + "\n" +
+      "⏰ " + prettyTime + "\n" +
+      "📍 " + place +
+      (note ? "\n💌 " + note : "");
+
+    try {
+      const emailResponse = await fetch("https://formsubmit.co/ajax/" + NOTIFY_EMAIL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          _subject: "Date proposal confirmed",
+          _template: "table",
+          Date: prettyDate,
+          Time: prettyTime,
+          Place: place,
+          Note: note || "(none)",
+          "Total Yes clicks": yesClickNumber,
+          "No clicks before Yes": noCount
+        })
+      });
+      const emailResult = await emailResponse.json();
+      if (!emailResponse.ok || (emailResult.success !== "true" && emailResult.success !== true)) {
+        throw new Error("Email service rejected the submission");
+      }
+    } catch {
+      err.textContent = "Details local backend ma save bhayo, tara email jana sakena. Email setup check garera feri try garnus.";
+      confirmButton.disabled = false;
+      return;
+    }
+
+    const base = YOUR_WHATSAPP_NUMBER ? "https://wa.me/" + YOUR_WHATSAPP_NUMBER : "https://wa.me/";
+    $("waLink").href = base + "?text=" + encodeURIComponent(text);
+
+    $("copyBtn").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        $("copyBtn").textContent = "Copied! ✅";
+      } catch {
+        $("copyBtn").textContent = "Copy failed, manually copy garnus";
+      }
+    };
+
+    $("step-pick").classList.add("hidden");
+    $("step-done").classList.remove("hidden");
+    burstHearts(40, "💞");
+  });
+
+  async function postData(endpoint, data) {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+    if (!response.ok) throw new Error("Backend request failed");
+    return response.json();
+  }
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // ----- Floating hearts -----
+  function burstHearts(n, symbol) {
+    for (let i = 0; i < n; i++) {
+      const h = document.createElement("div");
+      h.className = "heart";
+      h.textContent = symbol;
+      h.style.left = Math.random() * 100 + "vw";
+      h.style.fontSize = 16 + Math.random() * 28 + "px";
+      h.style.animationDuration = 2.5 + Math.random() * 3 + "s";
+      h.style.animationDelay = Math.random() * 0.6 + "s";
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 6500);
+    }
+  }
+
+  // ambient hearts
+  setInterval(() => burstHearts(1, "💗"), 1800);
+</script>
+</body>
+</html>
